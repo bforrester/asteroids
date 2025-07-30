@@ -1,30 +1,64 @@
 #this allows us to use code from
 #the open-source pygame library
 #throughout this file
+import sys
 import pygame
 
 from constants import *
+from player import *
+from asteroid import Asteroid
+from asteroidField import AsteroidField
+from shot import Shot
 
 
 
 def main():
     screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
 
+    clock = pygame.time.Clock()
+
+
+    updatable = pygame.sprite.Group()
+    drawable = pygame.sprite.Group()
+    asteroids = pygame.sprite.Group()
+    shots = pygame.sprite.Group()
+
+    Asteroid.conainers = (asteroids, updatable, drawable)
+    AsteroidField.containers = updatable
+    Shot.containers = (shots, updatable, drawable)
+
+    asteroid_field = AsteroidField()
+
+
+
+    Player.containers = (updatable, drawable)
+
+    player = Player(SCREEN_WIDTH / 2,SCREEN_HEIGHT / 2)
+
+    dt = 0
+
     while(True):
-        screen.fill("black")
 
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 return
 
-    # print("Starting Asteroids!")
-    # print(f"Screen width: {SCREEN_WIDTH}")
-    # print(f"Screen height: {SCREEN_HEIGHT}")
-    # print(f"ASTEROID_MIN_RADIUS: {ASTEROID_MIN_RADIUS} ")
-    # print(f"ASTEROID_KINDS: {ASTEROID_KINDS}")
-    # print(f"ASTEROID_SPAWN_RATE: {ASTEROID_SPAWN_RATE}")
-    # print(f"ASTEROID_MAX_RADIUS: {ASTEROID_MAX_RADIUS}")
+        updatable.update(dt)
 
+        for asteroid in asteroids:
+            if asteroid.collides_with(player):
+                print("Game Over")
+                sys.exit()
+
+        screen.fill("black")
+
+
+        for item in drawable:
+            item.draw(screen)
+
+        pygame.display.flip()
+
+        dt = clock.tick(60) / 1000
 
 
 if __name__ == "__main__":
